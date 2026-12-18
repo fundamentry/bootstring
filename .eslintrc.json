@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/eslintrc",
+  "root": true,
+  "extends": [
+    "@fundamentry/eslint-config-json",
+    "@fundamentry/eslint-config-typescript",
+    "@fundamentry/eslint-config-prettier"
+  ],
+  "rules": {
+    "import/order": [
+      "error",
+      {
+        "groups": [
+          "builtin",
+          "external",
+          "internal",
+          "parent",
+          "sibling",
+          "index",
+          "object"
+        ],
+        "pathGroups": [
+          {
+            "pattern": "@fundamentry/*",
+            "group": "internal",
+            "position": "before"
+          },
+          {
+            "pattern": "#project/**",
+            "group": "parent",
+            "position": "before"
+          }
+        ],
+        "pathGroupsExcludedImportTypes": [
+          "@fundamentry/*",
+          "#project/**"
+        ],
+        "newlines-between": "always",
+        "alphabetize": {
+          "order": "asc",
+          "caseInsensitive": true,
+          "orderImportKind": "desc"
+        }
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/**/*"
+      ],
+      "rules": {
+        "import/extensions": "off",
+        "import/no-unresolved": "off",
+        "@typescript-eslint/no-namespace": "off",
+        "@typescript-eslint/no-invalid-void-type": [
+          "error",
+          {
+            "allowAsThisParameter": true
+          }
+        ],
+        "class-methods-use-this": "off"
+      }
+    },
+    {
+      "files": [
+        "src/**/*.test.ts",
+        "vitest.config.ts",
+        "vitest.setup.ts"
+      ],
+      "rules": {
+        "import/no-extraneous-dependencies": [
+          "error",
+          {
+            "devDependencies": true,
+            "optionalDependencies": false
+          }
+        ],
+        "max-classes-per-file": "off"
+      }
+    }
+  ]
+}

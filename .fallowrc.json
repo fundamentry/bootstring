@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "resolve": {
+    "conditions": [
+      "@fundamentry/source"
+    ]
+  },
+  "typeAware": {
+    "enabled": true
+  },
+  "rules": {
+    "unused-dependencies": "warn",
+    "private-type-leaks": "off",
+    "require-suppression-reason": "error"
+  },
+  "health": {
+    "coverage": "coverage/coverage-final.json",
+    "maxCrap": 5,
+    "maxCyclomatic": 5,
+    "maxCognitive": 5,
+    "maxUnitSize": 20,
+    "crapRefactorBand": 2,
+    "ignore": [
+      "vitest.setup.ts"
+    ]
+  },
+  "production": {
+    "health": true
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "bootstring",
+        "patterns": [
+          "src/bootstring/**"
+        ],
+        "publicFiles": [
+          "src/bootstring/index.ts"
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "from": "bootstring",
+        "allow": []
+      }
+    ]
+  },
+  "ignoreExports": [
+    {
+      "file": "src/**/*.ts",
+      "exports": [
+        "*"
+      ]
+    }
+  ]
+}
