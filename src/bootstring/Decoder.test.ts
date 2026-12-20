@@ -66,6 +66,30 @@ describe('Decoder', () => {
       );
     });
 
+    describe('ignoring case', () => {
+      const caseInsensitive = Scheme.of({ ...punycode, caseInsensitive: true });
+
+      it.each([
+        ['upper', 'bcher-KVA'],
+        ['mixed', 'bcher-kVa'],
+      ])('must decode %scase digits', (_, input) => {
+        expect(Decoder.decode(caseInsensitive, input)).toBePresent(
+          CodePoint.split('b\u{FC}cher')
+        );
+      });
+
+      it('must keep the case of basic code points', () => {
+        expect(Decoder.decode(caseInsensitive, 'MNCHEN-3YA')).toBePresent(
+          CodePoint.split('M\u{FC}NCHEN')
+        );
+      });
+
+      it('must refuse the Kelvin sign', () => {
+        expect(Decoder.decode(caseInsensitive, 'kda').present()).toBe(true);
+        expect(Decoder.decode(caseInsensitive, '\u{212A}da')).toBeAbsent();
+      });
+    });
+
     it('must decode basic code points beyond the BMP', () => {
       const astral = Scheme.of({
         ...punycode,

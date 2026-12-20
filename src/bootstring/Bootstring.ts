@@ -20,6 +20,7 @@ export namespace Bootstring {
     readonly initialBias: NonNegativeInteger;
     readonly initialCodePoint: CodePoint;
     readonly delimiter: UnicodeScalarValue;
+    readonly caseInsensitive?: boolean;
   }
 }
 

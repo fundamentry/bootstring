@@ -40,6 +40,8 @@ describe('Scheme', () => {
     ),
   });
 
+  const caseInsensitive = Scheme.of({ ...punycode, caseInsensitive: true });
+
   describe('of', () => {
     it.each<[string, Partial<Bootstring.Parameters>]>([
       [
@@ -76,6 +78,19 @@ describe('Scheme', () => {
       [
         'a delimiter that is not basic',
         { delimiter: UnicodeScalarValue.of(0x80) },
+      ],
+      [
+        'digits that clash once case is ignored',
+        {
+          digits: UnicodeScalarValue.split(
+            'abcdefghijklmnopqrstuvwxyz012345678A'
+          ),
+          caseInsensitive: true,
+        },
+      ],
+      [
+        'a delimiter that is a digit once case is ignored',
+        { delimiter: UnicodeScalarValue.of('A'), caseInsensitive: true },
       ],
     ])('must refuse %s', (_, parameters) => {
       expect(() => Scheme.of({ ...punycode, ...parameters })).toThrow(
@@ -142,6 +157,36 @@ describe('Scheme', () => {
 
     it.each(['', '-', '!', 'A', '\u{FC}'])('must refuse %j', digit => {
       expect(scheme.value(digit)).toBeAbsent();
+    });
+
+    it.each([
+      ['a', 0],
+      ['A', 0],
+      ['Z', 25],
+      ['9', 35],
+    ])('must read the digit %j as %i ignoring case', (digit, value) => {
+      expect(caseInsensitive.value(digit)).toBePresent(value);
+    });
+
+    it.each(['-', '\u{212A}', '\u{17F}'])(
+      'must refuse %j ignoring case',
+      digit => {
+        expect(caseInsensitive.value(digit)).toBeAbsent();
+      }
+    );
+
+    it('must refuse another case that is not basic', () => {
+      const latin1 = Scheme.of({
+        ...punycode,
+        digits: UnicodeScalarValue.split(
+          'abcdefghijklmnopqrstuvwxyz012345678\u{FF}'
+        ),
+        initialCodePoint: CodePoint.of(0x100),
+        caseInsensitive: true,
+      });
+
+      expect(latin1.value('\u{FF}')).toBePresent(35);
+      expect(latin1.value('\u{178}')).toBeAbsent();
     });
   });
 });

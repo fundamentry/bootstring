@@ -67,6 +67,14 @@ describe('Encoder', () => {
       );
     });
 
+    it('must write the digits as given when case is ignored', () => {
+      const caseInsensitive = Scheme.of({ ...punycode, caseInsensitive: true });
+
+      expect(
+        Encoder.encode(caseInsensitive, CodePoint.split('M\u{FC}NCHEN'))
+      ).toBe('MNCHEN-3ya');
+    });
+
     it('must keep basic code points beyond the BMP', () => {
       const astral = Scheme.of({
         ...punycode,

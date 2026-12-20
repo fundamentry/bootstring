@@ -14,6 +14,7 @@ export namespace Scheme {
     readonly initialBias: number;
     readonly initialCodePoint: number;
     readonly delimiter: string;
+    readonly caseInsensitive: boolean;
   }
 }
 
@@ -21,6 +22,8 @@ export class Scheme {
   static readonly overflowLimit = 2 ** 31 - 1;
 
   readonly #values: Scheme.Values;
+
+  readonly #readings: ReadonlyMap<string, number>;
 
   private constructor({
     digits,
@@ -30,6 +33,7 @@ export class Scheme {
     initialBias,
     initialCodePoint,
     delimiter,
+    caseInsensitive = false,
   }: Bootstring.Parameters) {
     this.#values = {
       digits: digits.map(digit => digit.toString()),
@@ -40,7 +44,9 @@ export class Scheme {
       initialBias: initialBias.value(),
       initialCodePoint: initialCodePoint.value(),
       delimiter: delimiter.toString(),
+      caseInsensitive,
     };
+    this.#readings = new Map(this.#forms());
   }
 
   static of(this: void, parameters: Bootstring.Parameters): Scheme {
@@ -65,6 +71,7 @@ export class Scheme {
     } = this.#values;
     const base = this.base();
     const characters = [...digits, delimiter];
+    const forms = this.#forms().map(([form]) => form);
 
     return [
       maximumThreshold >= 1,
@@ -72,8 +79,26 @@ export class Scheme {
       damping >= 2,
       initialBias % base <= base - minimumThreshold,
       characters.map(CodePoint.of).every(codePoint => this.isBasic(codePoint)),
-      new Set(characters).size === characters.length,
+      new Set(forms).size === forms.length,
+      !forms.includes(delimiter),
     ].every(Boolean);
+  }
+
+  #forms(): (readonly [string, number])[] {
+    return this.#values.digits.flatMap((digit, value) =>
+      this.#casesOf(digit).map(form => [form, value] as const)
+    );
+  }
+
+  #casesOf(digit: string): string[] {
+    const forms = this.#values.caseInsensitive
+      ? [digit, digit.toLowerCase(), digit.toUpperCase()]
+      : [digit];
+
+    return [...new Set(forms)].filter(
+      form =>
+        CodePoint.split(form).length === 1 && this.isBasic(CodePoint.of(form))
+    );
   }
 
   bias(): Bias {
@@ -101,8 +126,8 @@ export class Scheme {
   }
 
   value(digit: string | undefined): Option<number> {
-    return Option.from(digit)
-      .map(character => this.#values.digits.indexOf(character))
-      .filter(value => value >= 0);
+    return Option.from(digit).flatMap(character =>
+      Option.from(this.#readings.get(character))
+    );
   }
 }
